@@ -227,7 +227,7 @@ class SpProportionalityValidator(BaseValidator):
         - Uses Decimal arithmetic for precise sum calculations
         - Truncates to configured precision (default 3 decimal places)
         - Aggregates excessive decimal warnings across all subdatasets
-        - Zero sum rows are errors only if corresponding value data exists
+        - Zero sum rows are warnings (not errors) only if corresponding value data exists
         """
         all_errors = []
         all_warnings = []
@@ -262,7 +262,7 @@ class SpProportionalityValidator(BaseValidator):
             row_sums = ProportionalityProcessing.convert_to_decimal_and_sum(df_data, value_di, precision)
 
             # Step 4: Validate zero sum rows
-            zero_errors = ProportionalityProcessing.validate_zero_sum_rows(
+            zero_warnings = ProportionalityProcessing.validate_zero_sum_rows(
                 row_sums,
                 ids,
                 df_data,
@@ -272,7 +272,7 @@ class SpProportionalityValidator(BaseValidator):
                 self.sp_name_proportionality,
                 self.sp_name_value,
             )
-            all_errors.extend(zero_errors)
+            all_warnings.extend(zero_warnings)
 
             # Step 5: Validate sum tolerance
             tolerance_errors, tolerance_warnings = ProportionalityProcessing.validate_sum_tolerance(

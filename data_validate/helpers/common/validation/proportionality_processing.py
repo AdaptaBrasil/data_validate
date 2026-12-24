@@ -192,7 +192,7 @@ class ProportionalityProcessing:
         Validate that rows summing to zero also have zero values in the source values spreadsheet.
 
         If a proportionality row sums to 0, the corresponding indicator values in the values spreadsheet
-        must also be 0 or DI. Deviations generate errors.
+        must also be 0 or DI. Deviations generate warnings (the file is not rejected).
 
         Args:
             row_sums: Series of row sums
@@ -205,13 +205,13 @@ class ProportionalityProcessing:
             sp_name_value: Name of values spreadsheet
 
         Returns:
-            List of error messages
+            List of warning messages
         """
-        errors = []
+        warnings = []
         zero_sum_mask = row_sums == 0
 
         if not zero_sum_mask.any():
-            return errors
+            return warnings
 
         zero_indices = zero_sum_mask[zero_sum_mask].index
         zero_ids = ids.loc[zero_indices]
@@ -234,7 +234,7 @@ class ProportionalityProcessing:
 
                 try:
                     if float(str(val).replace(",", ".")) != 0:
-                        errors.append(
+                        warnings.append(
                             f"{sp_name}: A soma de fatores influenciadores para o ID '{row_id}' no pai '{col}' é 0 (zero). "
                             f"Na planilha {sp_name_value}, existe(m) valor(es) para os filhos do indicador '{col}', "
                             f"no mesmo ID, que não é (são) zero ou DI (Dado Indisponível)."
@@ -242,7 +242,7 @@ class ProportionalityProcessing:
                 except (ValueError, TypeError, Exception):
                     pass
 
-        return errors
+        return warnings
 
     @staticmethod
     def validate_sum_tolerance(
